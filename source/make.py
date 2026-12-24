@@ -1,8 +1,8 @@
-# Builds the FotoVault website. Edit the settings below, then run: python3 make.py
-BASE="https://mokdad-dev7.github.io/vault/"  # the site's final address
+# Builds the Pixtresor website. Edit the settings below, then run: python3 make.py
+BASE="https://mokdad-dev7.github.io/Pixtresor/"  # the site's final address
 ENDPOINT="https://formspree.io/f/xaejlkyw"                                       # sign-up form link
-NAME="FotoVault"
-LISTED=False   # True lets Google list the site; switch on once the name is final
+NAME="Pixtresor"
+LISTED=True   # True lets Google list the site; switch on once the name is final
 import html,json,math,os,shutil
 from text import L
 e=html.escape; N=18; SLUG="new-iphone/"
@@ -109,4 +109,4 @@ shutil.rmtree("preview",ignore_errors=True); shutil.copytree("src","preview")
 g="".join(landing(k,"",lambda x:"#p-"+x,"#p-"+k+"-g")+guide(k,"#p-"+k,lambda x:"#p-"+x+"-g").replace('data-go="','data-go="').replace("<nav","<nav data-g") for k in L)
 g=g.replace('<div class="page"','<div class="page" hidden').replace('<div class="page" hidden','<div class="page"',1)
 sw="const V=[...document.querySelectorAll('.page')];document.querySelectorAll('[data-go]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const k=a.dataset.go+(a.closest('[data-g]')?'-g':'');V.forEach(p=>p.hidden=p.id!=='p-'+k);scrollTo(0,0)});"
-write("preview/index.html",f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FotoVault site</title><meta name="claude:search" content="Preview of the landing page for FotoVault, a planned iPhone photo vault app. Dark page with a turning globe of photos that can be locked, a screenshot-sorting demo, a backup test demo, planned price, questions, a sign-up form and a guide to moving photos to a new iPhone. In English, French, German, Japanese and Arabic."><style>{CSS}</style></head><body>{g}<script>{JS%(json.dumps(""),sw)}</script>{open("hot.txt").read() if os.path.exists("hot.txt") else ""}</body></html>')
+write("preview/index.html",f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixtresor site</title><meta name="claude:search" content="Preview of the landing page for Pixtresor, a planned iPhone photo vault app. Dark page with a turning globe of photos that can be locked, a screenshot-sorting demo, a backup test demo, planned price, questions, a sign-up form and a guide to moving photos to a new iPhone. In English, French, German, Japanese and Arabic."><style>{CSS}</style></head><body>{g}<script>{JS%(json.dumps(""),sw)}</script>{open("hot.txt").read() if os.path.exists("hot.txt") else ""}</body></html>')

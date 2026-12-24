@@ -5,7 +5,13 @@ NAME="Pixtresor"
 LISTED=True   # True lets Google list the site; switch on once the name is final
 import html,json,math,os,shutil
 from text import L
-e=html.escape; N=18; SLUG="new-iphone/"
+from guide2 import G2
+import hashlib
+e=html.escape; N=18
+A="https://support.apple.com/"; K="https://support.getkeepsafe.com/hc/en-us/articles/"
+# each guide: web folder, photo, sources, text by language
+GUIDES=[("new-iphone/","08",[(A+"104987","Apple: Hidden album"),(A+"108770","Apple: iCloud Backup"),(A+"102325","Apple: Missing information")],{k:dict(t=d["gt"],d=d["gd"],i=d["gi"],s=d["gs"],n="") for k,d in L.items()}),
+ ("keepsafe-photos-not-opening/","09",[(A+"119876","Apple: App won’t open"),(K+"210730763-What-is-Space-Saver","Keepsafe: Space Saver"),(K+"209134126-How-do-I-transfer-photos-to-a-new-phone","Keepsafe: New phone"),(K+"360034346972-Not-Receiving-Access-Codes","Keepsafe: Access codes"),(K+"210730823--Is-there-a-real-person-who-can-help-me","Keepsafe: Support")],G2)]
 CSS="""@font-face{font-family:DMS;src:url(dm.woff) format('woff');font-weight:100 1000;font-display:swap}
 :root{color-scheme:dark;--bg:#0c0e10;--ink:#f3f6f6;--dim:#a9b3b5;--line:#2a3033;--lake:#62d5cd}
 *{box-sizing:border-box;min-width:0}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 DMS,"Hiragino Sans","Noto Sans JP","Geeza Pro","Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
@@ -30,10 +36,10 @@ section.s{padding-block:88px;border-top:1px solid var(--line)}.two{display:grid;
 .river{border-radius:12px;width:100%;height:auto}.keep{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.keep .river{order:-1}
 .light{background:#eef4f4;color:#0c0e10}.light .w{padding-block:84px}.pr{display:flex;flex-wrap:wrap;gap:12px 60px;align-items:end;justify-content:space-between;padding-bottom:52px}.big{font-size:clamp(34px,5.6vw,72px);line-height:1.08;font-weight:600;letter-spacing:-.035em;margin-top:8px}:lang(ar) .big,:lang(ja) .big{letter-spacing:0}
 .fg{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;border-top:1px solid #c3d0d0;padding-top:40px}.fg p{margin-top:8px;color:#3b4749}
-.guide{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:36px;align-items:center;text-decoration:none}.guide .t{aspect-ratio:4/3}.guide b{display:block;font-weight:600;font-size:clamp(23px,2.8vw,34px);line-height:1.2;text-decoration:underline;text-decoration-thickness:2px;margin-bottom:10px}
+.guide+.guide{margin-top:44px}.srcs+.srcs{margin-top:14px}.guide{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:36px;align-items:center;text-decoration:none}.guide .t{aspect-ratio:4/3}.guide b{display:block;font-weight:600;font-size:clamp(23px,2.8vw,34px);line-height:1.2;text-decoration:underline;text-decoration-thickness:2px;margin-bottom:10px}
 .join{padding-block:96px}form{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 10px;align-items:end}form button{margin:0!important}label{display:grid;gap:8px;font-weight:600;flex:1 1 280px;max-width:440px}input{font:inherit;min-height:48px;padding:10px 14px;border:1px solid #667376;border-radius:10px;background:#15191b;color:#fff}.msg{font-weight:600;min-height:1.6em;margin:0!important;color:var(--lake)}
 .stick{position:fixed;z-index:9;inset-inline-end:24px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--lake);min-height:54px;padding-inline:26px;box-shadow:0 8px 34px #000c;visibility:hidden;opacity:0;transform:translateY(24px);transition:opacity .25s,transform .25s,visibility .25s}.stick.show{visibility:visible;opacity:1;transform:none}
-[id$=-g] footer{padding-bottom:100px}
+.gp footer{padding-bottom:100px}
 footer{border-top:1px solid var(--line);padding-block:26px;color:var(--dim);font-size:15px}
 .art{max-width:760px;margin:auto;padding:40px 22px 90px}.art h1{font-size:clamp(34px,5vw,54px)}.art>p{font-size:19px;margin-top:20px}.art ol{list-style:none;padding:0;margin:44px 0;counter-reset:n}.art li{counter-increment:n;display:grid;grid-template-columns:46px minmax(0,1fr);border-top:1px solid var(--line);padding-block:24px}.art li::before{content:counter(n);font-size:26px;font-weight:600;color:var(--lake);line-height:1.1}.art li p{margin-top:6px;color:#cbd3d4}.art .btn{margin-top:26px}.srcs{font-size:15px;color:var(--dim)}
 @media(max-width:860px){.stick{inset-inline:16px;text-align:center}.hero{grid-template-columns:1fr;padding-bottom:52px;gap:26px}.hero p{font-size:18px;margin:16px 0 22px}.two,.keep{grid-template-columns:1fr;gap:34px}section.s,.light .w,.join{padding-block:60px}.strip{grid-template-columns:repeat(5,1fr);gap:8px}.fg{grid-template-columns:1fr;gap:26px}.guide{grid-template-columns:1fr;gap:20px}.dr{grid-template-columns:1fr;gap:10px}.demo{min-height:0}}
@@ -57,7 +63,7 @@ def pile(a):
     for i,k in enumerate("ph sc vi sc ph sc ph vi sc ph sc ph".split()):
         o+=f'<div class="t" data-k="{k}">'+(shot(i) if k=="sc" else f'<img src="{a}img/{next(im):02}.jpg" alt="" loading="lazy" width="240" height="320">'+("<i></i>" if k=="vi" else ""))+"</div>"
     return o
-def top(k,home,link): return f'<header class="w top"><a class="logo" href="{home}" data-go="{k}">{PAD.format(20)}{NAME}</a><nav class="langs">'+"".join(f'<a href="{link(x)}" lang="{x}" hreflang="{x}" data-go="{x}"{" aria-current=page" if x==k else ""}>{L[x]["label"]}</a>' for x in L)+'</nav></header>'
+def top(k,home,link,g=""): return f'<header class="w top"><a class="logo" href="{home}" data-go="{k}">{PAD.format(20)}{NAME}</a><nav class="langs" data-g="{g}">'+"".join(f'<a href="{link(x)}" lang="{x}" hreflang="{x}" data-go="{x}"{" aria-current=page" if x==k else ""}>{L[x]["label"]}</a>' for x in L)+'</nav></header>'
 def foot(d): return f'<footer><div class="w">{NAME} · <a href="https://unsplash.com/license">{e(d["cr"])}</a></div></footer>'
 def landing(k,a,link,guide):
     d=L[k]; card=lambda q:"".join(f"<div><h3>{e(x)}</h3><p>{e(y)}</p></div>" for x,y in q)
@@ -68,12 +74,13 @@ def landing(k,a,link,guide):
 <section class="s"><div class="w bk"><h2>{e(d["bh"])}</h2><p class="dim">{e(d["bp"])}</p><div class="strip">{"".join(f'<div class="t"><img src="{a}img/{i:02}.jpg" alt="" loading="lazy" width="240" height="320"></div>' for i in (1,12,5,3,9,15,2,11,18,6))}</div><div class="row"><button type="button" class="test">{e(d["bb"])}</button><p role="status" data-r="{e(d["br"])}"></p></div><p><small>{e(d["bs"])}</small></p></div></section>
 <section class="s"><div class="w two keep"><div><h2>{e(d["kh"])}</h2><p class="dim">{e(d["kp"])}</p></div><img class="river" src="{a}img/river.jpg" alt="" loading="lazy" width="773" height="438"></div></section>
 <section class="light"><div class="w"><div class="pr"><div><h3>{e(d["ph2"])}</h3><p class="big">{e(d["price"])}</p></div><p>{e(d["alt"])}</p></div><div class="fg">{card(d["faq"])}</div></div></section>
-<section class="s" style="border:0"><a class="w guide" href="{guide}" data-go="{k}-g"><span class="t"><img src="{a}img/08.jpg" alt="" loading="lazy" width="240" height="320"></span><span><b>{e(d["gt"])}</b><span class="dim">{e(d["gd"])}</span></span></a></section>
+<section class="s guides" style="border:0">{"".join(f'<a class="w guide" href="{guide+sl}" data-go="{k}-g{n}"><span class="t"><img src="{a}img/{im}.jpg" alt="" loading="lazy" width="240" height="320"></span><span><b>{e(T[k]["t"])}</b><span class="dim">{e(T[k]["d"])}</span></span></a>' for n,(sl,im,_,T) in enumerate(GUIDES))}</section>
 {join(k)}</main>{foot(d)}<a class="btn stick" href="#join-{k}">{e(d["cta"])}</a></div>'''
 def join(k):
     d=L[k]; return f'<section class="s join" id="join-{k}"><div class="w"><h2>{e(d["eh"])}</h2><form data-ok="{e(d["ok"])}" data-bad="{e(d["bad"])}" data-off="{e(d["off"])}"><label>{e(d["el"])}<input id="mail-{k}" type="email" name="email" autocomplete="email" required dir="ltr"></label><button>{e(d["eb"])}</button></form><p class="msg" role="status"></p><small>{e(d["en"])}</small></div></section>'
-def guide(k,home,link):
-    d=L[k]; return f'''<div class="page" id="p-{k}-g" lang="{k}" dir="{d["dir"]}">{top(k,home,link)}<main class="art"><h1>{e(d["gt"])}</h1><p>{e(d["gi"])}</p><ol>{"".join(f"<li><div><h3>{e(a)}</h3><p>{e(b)}</p></div></li>" for a,b in d["gs"])}</ol><p class="srcs">{e(d["src"])}: <a href="https://support.apple.com/104987">Apple Support, Hidden album</a>, <a href="https://support.apple.com/108770">iCloud Backup</a>, <a href="https://support.apple.com/102325">Missing information</a></p><a class="btn" href="{home}" data-go="{k}">{e(d["home"])}</a></main>{foot(d)}<a class="btn stick" href="{home if home[0]!="#" else ""}#join-{k}" data-go="{k}" data-join="{k}">{e(d["cta"])}</a></div>'''
+def guide(k,home,link,n):
+    d=L[k]; sl,im,src,T=GUIDES[n]; g=T[k]; sep=" · "
+    return f'''<div class="page gp" id="p-{k}-g{n}" lang="{k}" dir="{d["dir"]}">{top(k,home,link,f"-g{n}")}<main class="art"><h1>{e(g["t"])}</h1><p>{e(g["i"])}</p><ol>{"".join(f"<li><div><h3>{e(a)}</h3><p>{e(b)}</p></div></li>" for a,b in g["s"])}</ol>{f"<p class='srcs'>{e(g['n'])}</p>" if g["n"] else ""}<p class="srcs">{e(d["src"])}: <span dir="ltr">{sep.join(f'<a href="{u}">{e(x)}</a>' for u,x in src)}</span></p><a class="btn" href="{home}" data-go="{k}">{e(d["home"])}</a></main>{foot(d)}<a class="btn stick" href="{home if home[0]!="#" else ""}#join-{k}" data-go="{k}" data-join="{k}">{e(d["cta"])}</a></div>'''
 JS="""{const ENDPOINT=%s,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const c=document.createElement('canvas');c.width=18;c.height=24;const x=c.getContext('2d');for(let i=0;i<432;i++){const v=Math.random();x.fillStyle=`rgb(${20+v*50},${32+v*92},${36+v*92})`;x.fillRect(i%%18,i/18|0,1,1)}
 document.documentElement.style.setProperty('--noise',`url(${c.toDataURL()})`);
@@ -100,17 +107,17 @@ P=lambda k:"" if k=="en" else k+"/"
 shutil.rmtree("site",ignore_errors=True); shutil.copytree("src","site"); write("site/style.css",CSS)
 urls=[]
 for k,d in L.items():
-  for sl in ("",SLUG):
+  for gi,sl in enumerate([""]+[g[0] for g in GUIDES]):
     here=P(k)+sl; a="../"*here.count("/"); link=lambda x:(a+P(x)+sl) or "./"
-    t,ds=(d["title"],d["desc"]) if not sl else (d["gt"]+" | "+NAME,d["gd"])
+    t,ds=(d["title"],d["desc"]) if not sl else (GUIDES[gi-1][3][k]["t"]+" | "+NAME,GUIDES[gi-1][3][k]["d"])
     alts="".join(f'<link rel="alternate" hreflang="{x}" href="{BASE}{P(x)}{sl}">' for x in L)+f'<link rel="alternate" hreflang="x-default" href="{BASE}{sl}">'
     see=json.dumps({x:[L[x]["see"],link(x)] for x in L if x!=k},ensure_ascii=False)
     js=JS%(json.dumps(ENDPOINT),"const S="+see+",l=(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>x==='"+k+"'||S[x]);if(l&&S[l]){const a=document.createElement('a');a.className='see';a.lang=l;a.href=S[l][1];a.textContent=S[l][0];document.body.prepend(a)}")
-    b=guide(k,(a+P(k)) or "./",link) if sl else landing(k,a,link,(a+P(k)+SLUG))
-    write(f"site/{here}index.html",f'<!DOCTYPE html><html lang="{k}" dir="{d["dir"]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(t)}</title><meta name="description" content="{e(ds)}"><meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(ds)}"><meta property="og:image" content="{BASE}img/lake.jpg"><meta name="theme-color" content="#0c0e10">{"" if LISTED else "<meta name=\"robots\" content=\"noindex\">"}<link rel="canonical" href="{BASE}{here}">{alts}<link rel="stylesheet" href="{a}style.css"></head><body>{b}<script>{js}</script></body></html>'); urls.append(BASE+here)
+    b=guide(k,(a+P(k)) or "./",link,gi-1) if sl else landing(k,a,link,a+P(k))
+    write(f"site/{here}index.html",f'<!DOCTYPE html><html lang="{k}" dir="{d["dir"]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(t)}</title><meta name="description" content="{e(ds)}"><meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(ds)}"><meta property="og:image" content="{BASE}img/lake.jpg"><meta name="theme-color" content="#0c0e10">{"" if LISTED else "<meta name=\"robots\" content=\"noindex\">"}<link rel="canonical" href="{BASE}{here}">{alts}<link rel="stylesheet" href="{a}style.css?v={hashlib.md5(CSS.encode()).hexdigest()[:8]}"></head><body>{b}<script>{js}</script></body></html>'); urls.append(BASE+here)
 write("site/sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc></url>" for u in urls)+"</urlset>")
 shutil.rmtree("preview",ignore_errors=True); shutil.copytree("src","preview")
-g="".join(landing(k,"",lambda x:"#p-"+x,"#p-"+k+"-g")+guide(k,"#p-"+k,lambda x:"#p-"+x+"-g").replace('data-go="','data-go="').replace("<nav","<nav data-g") for k in L)
-g=g.replace('<div class="page"','<div class="page" hidden').replace('<div class="page" hidden','<div class="page"',1)
-sw="const V=[...document.querySelectorAll('.page')];document.querySelectorAll('[data-go]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const k=a.dataset.go+(a.closest('[data-g]')?'-g':'');V.forEach(p=>p.hidden=p.id!=='p-'+k);if(a.dataset.join)document.getElementById('join-'+a.dataset.join).scrollIntoView();else scrollTo(0,0)});"
+g="".join(landing(k,"",lambda x:"#p-"+x,"#")+"".join(guide(k,"#p-"+k,lambda x:"#p-"+x,n) for n in range(len(GUIDES))) for k in L)
+g=g.replace('<div class="page','<div hidden class="page').replace('<div hidden class="page','<div class="page',1)
+sw="const V=[...document.querySelectorAll('.page')];document.querySelectorAll('[data-go]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const k=a.dataset.go+(a.closest('[data-g]')?.dataset.g||'');V.forEach(p=>p.hidden=p.id!=='p-'+k);if(a.dataset.join)document.getElementById('join-'+a.dataset.join).scrollIntoView();else scrollTo(0,0)});"
 write("preview/index.html",f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixtresor site</title><meta name="claude:search" content="Preview of the landing page for Pixtresor, a planned iPhone photo vault app. Dark page with a turning globe of photos that can be locked, a screenshot-sorting demo, a backup test demo, planned price, questions, a sign-up form and a guide to moving photos to a new iPhone. In English, French, German, Japanese and Arabic."><style>{CSS}</style></head><body>{g}<script>{JS%(json.dumps(""),sw)}</script>{open("hot.txt").read() if os.path.exists("hot.txt") else ""}</body></html>')

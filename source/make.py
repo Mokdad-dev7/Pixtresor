@@ -6,12 +6,14 @@ LISTED=True   # True lets Google list the site; switch on once the name is final
 import html,json,math,os,shutil
 from text import L
 from guide2 import G2
+from guide3 import G3
 import hashlib
 e=html.escape; N=18
 A="https://support.apple.com/"; K="https://support.getkeepsafe.com/hc/en-us/articles/"
 # each guide: web folder, photo, sources, text by language
 GUIDES=[("new-iphone/","08",[(A+"104987","Apple: Hidden album"),(A+"108770","Apple: iCloud Backup"),(A+"102325","Apple: Missing information")],{k:dict(t=d["gt"],d=d["gd"],i=d["gi"],s=d["gs"],n="") for k,d in L.items()}),
- ("keepsafe-photos-not-opening/","09",[(A+"119876","Apple: App won’t open"),(K+"210730763-What-is-Space-Saver","Keepsafe: Space Saver"),(K+"209134126-How-do-I-transfer-photos-to-a-new-phone","Keepsafe: New phone"),(K+"360034346972-Not-Receiving-Access-Codes","Keepsafe: Access codes"),(K+"210730823--Is-there-a-real-person-who-can-help-me","Keepsafe: Support")],G2)]
+ ("keepsafe-photos-not-opening/","09",[(A+"119876","Apple: App won’t open"),(K+"210730763-What-is-Space-Saver","Keepsafe: Space Saver"),(K+"209134126-How-do-I-transfer-photos-to-a-new-phone","Keepsafe: New phone"),(K+"360034346972-Not-Receiving-Access-Codes","Keepsafe: Access codes"),(K+"210730823--Is-there-a-real-person-who-can-help-me","Keepsafe: Support")],G2),
+ ("export-keepsafe-photos/","03",[(K+"360035023472-Exporting-Photos-from-Photo-Vault","Keepsafe: Exporting photos"),(K+"209134146-How-do-I-turn-Space-Saver-off","Keepsafe: Space Saver off"),(A+"104987","Apple: Hidden album")],G3)]
 CSS="""@font-face{font-family:DMS;src:url(dm.woff) format('woff');font-weight:100 1000;font-display:swap}
 :root{color-scheme:dark;--bg:#0c0e10;--ink:#f3f6f6;--dim:#a9b3b5;--line:#2a3033;--lake:#62d5cd}
 *{box-sizing:border-box;min-width:0}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 DMS,"Hiragino Sans","Noto Sans JP","Geeza Pro","Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
@@ -116,6 +118,7 @@ for k,d in L.items():
     b=guide(k,(a+P(k)) or "./",link,gi-1) if sl else landing(k,a,link,a+P(k))
     write(f"site/{here}index.html",f'<!DOCTYPE html><html lang="{k}" dir="{d["dir"]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(t)}</title><meta name="description" content="{e(ds)}"><meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(ds)}"><meta property="og:image" content="{BASE}img/lake.jpg"><meta name="theme-color" content="#0c0e10">{"" if LISTED else "<meta name=\"robots\" content=\"noindex\">"}<link rel="canonical" href="{BASE}{here}">{alts}<link rel="stylesheet" href="{a}style.css?v={hashlib.md5(CSS.encode()).hexdigest()[:8]}"></head><body>{b}<script>{js}</script></body></html>'); urls.append(BASE+here)
 write("site/sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc></url>" for u in urls)+"</urlset>")
+write("site/pages.txt","\n".join(urls)+"\n")
 shutil.rmtree("preview",ignore_errors=True); shutil.copytree("src","preview")
 g="".join(landing(k,"",lambda x:"#p-"+x,"#")+"".join(guide(k,"#p-"+k,lambda x:"#p-"+x,n) for n in range(len(GUIDES))) for k in L)
 g=g.replace('<div class="page','<div hidden class="page').replace('<div hidden class="page','<div class="page',1)
